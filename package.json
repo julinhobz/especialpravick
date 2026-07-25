@@ -1,0 +1,88 @@
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
+import { QuizOption } from '../../types';
+import { romanticAudio } from '../../utils/romanticAudio';
+
+interface PagePersonalityProps {
+  onSelect: (personality: string) => void;
+}
+
+const personalityOptions: QuizOption[] = [
+  {
+    id: 'timida',
+    emoji: '🙈',
+    title: 'Tímida',
+    subtitle: 'Discreta, fofa e cheia de charme quieto',
+  },
+  {
+    id: 'safada',
+    emoji: '🔥',
+    title: 'Safada',
+    subtitle: 'Provocante, intensa e cheia de atitude',
+  },
+];
+
+export const PagePersonality: React.FC<PagePersonalityProps> = ({ onSelect }) => {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const handleChoose = (opt: QuizOption) => {
+    setSelectedId(opt.id);
+    romanticAudio.playHeartSparkle();
+
+    setTimeout(() => {
+      onSelect(opt.title);
+    }, 450);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.5 }}
+      className="glass-card rounded-[36px] sm:rounded-[48px] p-8 sm:p-10 text-center max-w-xl mx-auto my-auto relative"
+    >
+      <div className="text-5xl mb-3 animate-bounce">✨</div>
+      <h2 className="font-serif-romantic text-3xl sm:text-4xl text-white mb-2 font-medium leading-tight">
+        Deixa eu te conhecer um pouco...
+      </h2>
+      <p className="text-sm text-rose-200/80 mb-6 font-sans">
+        No fundo do seu coração, você é mais:
+      </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+        {personalityOptions.map((opt) => {
+          const isSelected = selectedId === opt.id;
+          return (
+            <motion.button
+              key={opt.id}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => handleChoose(opt)}
+              className={`p-5 rounded-2xl border transition-all duration-300 flex items-center gap-4 cursor-pointer relative overflow-hidden ${
+                isSelected
+                  ? 'bg-gradient-to-r from-red-600 to-rose-600 border-red-400 text-white shadow-[0_10px_30px_rgba(225,29,72,0.5)] scale-105'
+                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/90 hover:border-white/30'
+              }`}
+            >
+              <span className="text-4xl p-3 bg-white/5 rounded-2xl border border-white/10 filter drop-shadow shrink-0">
+                {opt.emoji}
+              </span>
+              <div className="flex-1">
+                <h3 className="font-bold text-lg sm:text-xl text-white flex items-center justify-between">
+                  {opt.title}
+                  {isSelected && <span className="animate-ping text-red-200">❤️</span>}
+                </h3>
+                {opt.subtitle && (
+                  <p className="text-xs text-white/70 mt-1 font-sans">
+                    {opt.subtitle}
+                  </p>
+                )}
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+};

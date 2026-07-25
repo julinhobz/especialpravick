@@ -1,0 +1,174 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Heart, Calendar, CheckCircle2, Share2, X, Sparkles, Send } from 'lucide-react';
+import { DateAnswers } from '../../types';
+import { romanticAudio } from '../../utils/romanticAudio';
+
+interface Page5UnlockedProps {
+  answers: DateAnswers;
+}
+
+export const Page5Unlocked: React.FC<Page5UnlockedProps> = ({ answers }) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    romanticAudio.playVictoryFanfare();
+  }, []);
+
+  const handleOpenModal = () => {
+    romanticAudio.playHeartSparkle();
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    romanticAudio.playPop();
+    setIsModalOpen(false);
+  };
+
+  // Pre-filled WhatsApp message
+  const whatsappMessage = `Oi! ❤️ Acabei de responder o quiz completo que o Julinho preparou para mim ❤
+
+✨ Personalidade: ${answers.personality || 'Surpresa'}
+🐾 Animal: ${answers.animal || 'Surpresa'}
+🔮 Daqui a 5 anos: ${answers.future5Years || 'Surpresa'}
+🎨 Cor favorita: ${answers.favoriteColor || 'Surpresa'}
+📍 Lugar do date: ${answers.location || 'Surpresa'}
+✨ Encontro Perfeito: ${answers.perfectDate || 'Com você'}
+🎁 Mimo escolhido: ${answers.gift || 'Rosas'}
+
+Agora oficialmente não tem como voltar atrás 😅❤️ Qual dia vamos marcar?`;
+
+  const whatsappUrl = `https://api.whatsapp.com/send?phone=555194887525&text=${encodeURIComponent(whatsappMessage)}`;
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(whatsappMessage);
+    setCopied(true);
+    romanticAudio.playPop();
+    setTimeout(() => setCopied(false), 2500);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8, y: 30 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: 'easeOut' }}
+      className="glass-card rounded-[28px] sm:rounded-[48px] p-5 sm:p-10 text-center max-w-xl mx-auto relative my-auto"
+    >
+      {/* Decorative Floating Sparkles */}
+      <div className="flex justify-center items-center gap-2 sm:gap-3 mb-3 sm:mb-4 text-4xl sm:text-6xl animate-bounce">
+        <span>🎉</span>
+        <span className="filter drop-shadow-[0_10px_20px_rgba(239,68,68,0.9)] animate-pulse">🌹</span>
+        <span>❤️</span>
+      </div>
+
+      {/* Main Heading */}
+      <h1 className="font-serif-romantic text-2xl sm:text-4xl text-white mb-3 font-medium leading-tight">
+        Você acabou de desbloquear nosso <span className="italic text-red-300 underline decoration-red-500/50 underline-offset-4 sm:underline-offset-8">primeiro encontro</span> ❤️
+      </h1>
+
+      {/* Subtitle */}
+      <p className="font-sans text-xs sm:text-base text-white/90 mb-5 sm:mb-8 font-medium">
+        Encontro exclusivo preparado por <span className="text-amber-300 font-extrabold underline decoration-amber-400/50">Julinho BZ</span>! Agora oficialmente você não pode mais voltar atrás 😅❤️
+      </p>
+
+      {/* Summary Box */}
+      <div className="bg-white/5 rounded-2xl p-5 sm:p-6 border border-white/10 mb-8 text-left space-y-3 font-sans text-sm sm:text-base">
+        <h3 className="font-bold text-red-300 flex items-center gap-2 border-b border-white/10 pb-2.5">
+          <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+          <span>Resumo das Suas Escolhas Especiais:</span>
+        </h3>
+        <div className="space-y-2 text-white/90 text-sm">
+          <p className="flex items-start gap-2">
+            <span className="text-red-400 font-bold shrink-0">✨ Personalidade:</span>
+            <span className="font-semibold text-white">{answers.personality || 'Não escolhido'}</span>
+          </p>
+          <p className="flex items-start gap-2">
+            <span className="text-red-400 font-bold shrink-0">🐾 Animal:</span>
+            <span className="font-semibold text-white">{answers.animal || 'Não escolhido'}</span>
+          </p>
+          <p className="flex items-start gap-2">
+            <span className="text-red-400 font-bold shrink-0">🔮 Daqui a 5 anos:</span>
+            <span className="font-semibold text-white">{answers.future5Years || 'Não escolhido'}</span>
+          </p>
+          <p className="flex items-start gap-2">
+            <span className="text-red-400 font-bold shrink-0">🎨 Cor Favorita:</span>
+            <span className="font-semibold text-white">{answers.favoriteColor || 'Não escolhido'}</span>
+          </p>
+          <p className="flex items-start gap-2">
+            <span className="text-red-400 font-bold shrink-0">📍 Lugar:</span>
+            <span className="font-semibold text-white">{answers.location || 'Não escolhido'}</span>
+          </p>
+          <p className="flex items-start gap-2">
+            <span className="text-red-400 font-bold shrink-0">✨ Estilo:</span>
+            <span className="font-semibold text-white">{answers.perfectDate || 'Não escolhido'}</span>
+          </p>
+          <p className="flex items-start gap-2">
+            <span className="text-red-400 font-bold shrink-0">🎁 Presente:</span>
+            <span className="font-semibold text-white">{answers.gift || 'Não escolhido'}</span>
+          </p>
+        </div>
+      </div>
+
+      {/* Enormous Button: Marcar nosso encontro */}
+      <motion.button
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.97 }}
+        onClick={handleOpenModal}
+        className="w-full py-4 sm:py-5 px-5 sm:px-8 bg-gradient-to-r from-red-600 via-rose-600 to-rose-600 text-white font-extrabold text-lg sm:text-2xl rounded-2xl sm:rounded-3xl shadow-[0_10px_30px_rgba(225,29,72,0.5)] hover:shadow-[0_15px_40px_rgba(225,29,72,0.8)] border border-red-400/40 transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 mx-auto cursor-pointer"
+      >
+        <span className="text-2xl sm:text-3xl">🌹</span>
+        <span>Marcar nosso encontro</span>
+        <Sparkles className="w-5 h-5 sm:w-7 sm:h-7 text-yellow-300 animate-spin" style={{ animationDuration: '4s' }} />
+      </motion.button>
+
+      {/* Modal Popup */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.8, y: 20 }}
+              className="glass-modal rounded-[28px] sm:rounded-[36px] p-5 sm:p-8 max-w-md w-full text-center relative border border-red-500/40 shadow-2xl max-h-[88vh] overflow-y-auto"
+            >
+              {/* Close X icon */}
+              <button
+                onClick={handleCloseModal}
+                className="absolute top-4 right-4 p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="text-6xl mb-4">
+                🗓️❤️
+              </div>
+
+              {/* Modal Text */}
+              <h2 className="font-serif-romantic text-2xl sm:text-3xl text-white mb-3 font-medium leading-tight">
+                Agora só falta você escolher o dia ❤️
+              </h2>
+
+              <p className="font-sans text-sm text-white/70 mb-6 leading-relaxed">
+                Envie suas escolhas para combinarmos a data perfeita!
+              </p>
+
+              {/* WhatsApp Action Button */}
+              <div className="space-y-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all duration-200 text-base cursor-pointer"
+                >
+                  <Send className="w-5 h-5" />
+                  <span>Enviar pro Julinho ❤️</span>
+                </a>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+};

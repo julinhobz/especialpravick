@@ -1,0 +1,219 @@
+import React, { useState, useEffect } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { QuizStep, DateAnswers } from './types';
+import { HeaderBar } from './components/HeaderBar';
+import { LateralRoses } from './components/LateralRoses';
+import { FloatingVickPhoto } from './components/FloatingVickPhoto';
+import { BackgroundCanvas } from './components/BackgroundCanvas';
+import { ProgressBar } from './components/ProgressBar';
+import { IntroScreen } from './components/QuizPages/IntroScreen';
+import { Page1Consent } from './components/QuizPages/Page1Consent';
+import { PagePersonality } from './components/QuizPages/PagePersonality';
+import { PageAnimal } from './components/QuizPages/PageAnimal';
+import { PageFuture5Years } from './components/QuizPages/PageFuture5Years';
+import { PageColor } from './components/QuizPages/PageColor';
+import { Page2Location } from './components/QuizPages/Page2Location';
+import { Page3PerfectDate } from './components/QuizPages/Page3PerfectDate';
+import { Page4Gift } from './components/QuizPages/Page4Gift';
+import { Page5Unlocked } from './components/QuizPages/Page5Unlocked';
+import { romanticAudio } from './utils/romanticAudio';
+
+export default function App() {
+  const [currentStep, setCurrentStep] = useState<QuizStep>(0);
+  const [heartCount, setHeartCount] = useState<number>(10);
+  const [isMusicPlaying, setIsMusicPlaying] = useState<boolean>(true);
+  const [fireworksActive, setFireworksActive] = useState<boolean>(false);
+
+  const [answers, setAnswers] = useState<DateAnswers>({
+    personality: null,
+    animal: null,
+    future5Years: null,
+    favoriteColor: null,
+    location: null,
+    perfectDate: null,
+    gift: null,
+  });
+
+  // Autoplay music on mount and on first user gesture
+  useEffect(() => {
+    // Attempt auto play
+    const started = romanticAudio.tryAutoStart();
+    if (started) {
+      setIsMusicPlaying(true);
+    }
+
+    const handleFirstInteraction = () => {
+      if (!romanticAudio.isMutedByUser()) {
+        const playing = romanticAudio.tryAutoStart();
+        if (playing) {
+          setIsMusicPlaying(true);
+        }
+      }
+    };
+
+    window.addEventListener('click', handleFirstInteraction, { passive: true });
+    window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+    window.addEventListener('touchstart', handleFirstInteraction, { passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { passive: true });
+
+    return () => {
+      window.removeEventListener('click', handleFirstInteraction);
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+    };
+  }, []);
+
+  const handleToggleMusic = () => {
+    const playing = romanticAudio.toggleMusic();
+    setIsMusicPlaying(playing);
+  };
+
+  const handlePopHeart = () => {
+    setHeartCount((prev) => prev + 1);
+  };
+
+  const incrementHearts = (amount = 1) => {
+    setHeartCount((prev) => prev + amount);
+  };
+
+  const handleStart = () => {
+    incrementHearts(2);
+    setCurrentStep(1);
+  };
+
+  const handleAccept = () => {
+    incrementHearts(5);
+    setCurrentStep(2);
+  };
+
+  const handleSelectPersonality = (personality: string) => {
+    setAnswers((prev) => ({ ...prev, personality }));
+    incrementHearts(3);
+    setCurrentStep(3);
+  };
+
+  const handleSelectAnimal = (animal: string) => {
+    setAnswers((prev) => ({ ...prev, animal }));
+    incrementHearts(3);
+    setCurrentStep(4);
+  };
+
+  const handleSelectFuture = (future5Years: string) => {
+    setAnswers((prev) => ({ ...prev, future5Years }));
+    incrementHearts(3);
+    setCurrentStep(5);
+  };
+
+  const handleSelectColor = (favoriteColor: string) => {
+    setAnswers((prev) => ({ ...prev, favoriteColor }));
+    incrementHearts(3);
+    setCurrentStep(6);
+  };
+
+  const handleSelectLocation = (location: string) => {
+    setAnswers((prev) => ({ ...prev, location }));
+    incrementHearts(3);
+    setCurrentStep(7);
+  };
+
+  const handleSelectPerfectDate = (perfectDate: string) => {
+    setAnswers((prev) => ({ ...prev, perfectDate }));
+    incrementHearts(3);
+    setCurrentStep(8);
+  };
+
+  const triggerConfettiBurst = () => {
+    setFireworksActive(true);
+  };
+
+  const handleSelectGift = (gift: string) => {
+    setAnswers((prev) => ({ ...prev, gift }));
+    incrementHearts(10);
+    setFireworksActive(true);
+    setCurrentStep(9);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#1a0303] via-[#450a0a] to-[#1a0303] text-rose-100 flex flex-col justify-between relative overflow-x-hidden selection:bg-rose-500 selection:text-white font-sans pt-14 sm:pt-20 pb-4 sm:pb-6 px-2.5 sm:px-4">
+      {/* Falling Petals & Floating Hearts Canvas Layer */}
+      <BackgroundCanvas
+        fireworksActive={fireworksActive || currentStep === 9}
+        onPopHeart={handlePopHeart}
+      />
+
+      {/* Lateral Rose Bouquet Frames */}
+      <LateralRoses />
+
+      {/* Floating Vick's Heart Photo */}
+      <FloatingVickPhoto />
+
+      {/* Header Bar */}
+      <HeaderBar
+        heartCount={heartCount}
+        isMusicPlaying={isMusicPlaying}
+        onToggleMusic={handleToggleMusic}
+      />
+
+      {/* Main Content Stage */}
+      <main className="relative z-20 w-full max-w-2xl mx-auto my-auto flex flex-col items-center justify-center pt-2 sm:pt-4">
+        {/* Progress Bar */}
+        <ProgressBar currentStep={currentStep} />
+
+        {/* Animated Page Transitions */}
+        <div className="w-full">
+          <AnimatePresence mode="wait">
+            {currentStep === 0 && (
+              <IntroScreen key="step0" onStart={handleStart} />
+            )}
+
+            {currentStep === 1 && (
+              <Page1Consent key="step1" onAccept={handleAccept} />
+            )}
+
+            {currentStep === 2 && (
+              <PagePersonality key="step2" onSelect={handleSelectPersonality} />
+            )}
+
+            {currentStep === 3 && (
+              <PageAnimal key="step3" onSelect={handleSelectAnimal} />
+            )}
+
+            {currentStep === 4 && (
+              <PageFuture5Years key="step4" onSelect={handleSelectFuture} />
+            )}
+
+            {currentStep === 5 && (
+              <PageColor key="step5" onSelect={handleSelectColor} />
+            )}
+
+            {currentStep === 6 && (
+              <Page2Location key="step6" onSelect={handleSelectLocation} />
+            )}
+
+            {currentStep === 7 && (
+              <Page3PerfectDate key="step7" onSelect={handleSelectPerfectDate} />
+            )}
+
+            {currentStep === 8 && (
+              <Page4Gift
+                key="step8"
+                onSelect={handleSelectGift}
+                triggerConfetti={triggerConfettiBurst}
+              />
+            )}
+
+            {currentStep === 9 && (
+              <Page5Unlocked key="step9" answers={answers} />
+            )}
+          </AnimatePresence>
+        </div>
+      </main>
+
+      {/* Footer copyright */}
+      <footer className="relative z-20 text-center text-xs text-rose-300/60 pt-6 font-sans">
+        Feito com todo o carinho do mundo ❤️ Para Vick
+      </footer>
+    </div>
+  );
+}

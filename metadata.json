@@ -1,0 +1,265 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { Heart, Sparkles } from 'lucide-react';
+
+interface CardData {
+  id: number;
+  tag: string;
+  imgUrl?: string;
+  rotationDuration: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+}
+
+export const FloatingVickPhoto: React.FC = () => {
+  const [cards, setCards] = useState<CardData[]>([]);
+
+  // Keep mutable state in ref for animation frame performance
+  const cardsRef = useRef<CardData[]>([
+    {
+      id: 1,
+      tag: 'Vick ❤️',
+      imgUrl: 'https://i.im.ge/QMcunqP/241420466_379942656908422_2047509385378677752_n.jpg',
+      rotationDuration: 3.2,
+      x: 30,
+      y: 100,
+      vx: 2.0,
+      vy: 1.5,
+    },
+    {
+      id: 2,
+      tag: 'Princesa ❤️',
+      imgUrl: 'https://i.im.ge/QMcunqP/241420466_379942656908422_2047509385378677752_n.jpg',
+      rotationDuration: 4.1,
+      x: typeof window !== 'undefined' ? Math.max(100, window.innerWidth - 160) : 250,
+      y: 220,
+      vx: -1.8,
+      vy: 1.8,
+    },
+    {
+      id: 3,
+      tag: 'Meu Amor ❤️',
+      imgUrl: 'https://i.im.ge/QMcunqP/241420466_379942656908422_2047509385378677752_n.jpg',
+      rotationDuration: 2.8,
+      x: 120,
+      y: typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 200) : 400,
+      vx: 1.6,
+      vy: -1.7,
+    },
+    {
+      id: 4,
+      tag: 'Perfeita ❤️',
+      imgUrl: 'https://i.im.ge/QMcO6KJ/ChatGPT_Image_25_de_jul._de_2026_03_44_35.png',
+      rotationDuration: 3.5,
+      x: 220,
+      y: 80,
+      vx: -1.5,
+      vy: 1.6,
+    },
+    {
+      id: 5,
+      tag: 'Minha Linda ❤️',
+      imgUrl: 'https://i.im.ge/QMcO6KJ/ChatGPT_Image_25_de_jul._de_2026_03_44_35.png',
+      rotationDuration: 3.8,
+      x: typeof window !== 'undefined' ? Math.max(100, window.innerWidth - 220) : 300,
+      y: typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 260) : 350,
+      vx: 1.8,
+      vy: -1.4,
+    },
+    {
+      id: 6,
+      tag: 'Maravilhosa ❤️',
+      imgUrl: 'https://i.im.ge/QMcunqP/241420466_379942656908422_2047509385378677752_n.jpg',
+      rotationDuration: 3.6,
+      x: 80,
+      y: 320,
+      vx: 1.4,
+      vy: 1.9,
+    },
+    {
+      id: 7,
+      tag: 'Paixão ❤️',
+      imgUrl: 'https://i.im.ge/QMcunqP/241420466_379942656908422_2047509385378677752_n.jpg',
+      rotationDuration: 4.0,
+      x: typeof window !== 'undefined' ? Math.max(80, window.innerWidth - 180) : 280,
+      y: 420,
+      vx: -1.7,
+      vy: -1.5,
+    },
+    {
+      id: 8,
+      tag: 'Razão ❤️',
+      imgUrl: 'https://i.im.ge/QMcO6KJ/ChatGPT_Image_25_de_jul._de_2026_03_44_35.png',
+      rotationDuration: 3.3,
+      x: 180,
+      y: typeof window !== 'undefined' ? Math.max(100, window.innerHeight - 300) : 320,
+      vx: 1.9,
+      vy: -1.8,
+    },
+    {
+      id: 9,
+      tag: 'Minha Vida ❤️',
+      imgUrl: 'https://i.im.ge/QMcO6KJ/ChatGPT_Image_25_de_jul._de_2026_03_44_35.png',
+      rotationDuration: 3.7,
+      x: typeof window !== 'undefined' ? Math.max(80, window.innerWidth - 250) : 200,
+      y: 150,
+      vx: -2.0,
+      vy: 1.4,
+    },
+  ]);
+
+  useEffect(() => {
+    let animationFrameId: number;
+
+    const updatePhysics = () => {
+      const currentCards = cardsRef.current;
+      const isMobile = window.innerWidth < 640;
+      const cardWidth = isMobile ? 70 : 110;
+      const cardHeight = isMobile ? 85 : 130;
+      const minX = 5;
+      const minY = 5;
+      const maxX = Math.max(minX + 30, window.innerWidth - cardWidth - 5);
+      const maxY = Math.max(minY + 30, window.innerHeight - cardHeight - 5);
+      const minDist = isMobile ? 65 : 105; // Distance threshold for card-to-card bounce
+
+      // 1. Move and check screen wall collisions
+      for (let i = 0; i < currentCards.length; i++) {
+        const c = currentCards[i];
+        c.x += c.vx;
+        c.y += c.vy;
+
+        if (c.x <= minX) {
+          c.x = minX;
+          c.vx = Math.abs(c.vx);
+        } else if (c.x >= maxX) {
+          c.x = maxX;
+          c.vx = -Math.abs(c.vx);
+        }
+
+        if (c.y <= minY) {
+          c.y = minY;
+          c.vy = Math.abs(c.vy);
+        } else if (c.y >= maxY) {
+          c.y = maxY;
+          c.vy = -Math.abs(c.vy);
+        }
+      }
+
+      // 2. Check card-to-card collisions (pairwise)
+      for (let i = 0; i < currentCards.length; i++) {
+        for (let j = i + 1; j < currentCards.length; j++) {
+          const c1 = currentCards[i];
+          const c2 = currentCards[j];
+
+          const center1X = c1.x + cardWidth / 2;
+          const center1Y = c1.y + cardHeight / 2;
+          const center2X = c2.x + cardWidth / 2;
+          const center2Y = c2.y + cardHeight / 2;
+
+          const dx = center2X - center1X;
+          const dy = center2Y - center1Y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < minDist && dist > 0) {
+            // Collision normal
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            // Relative velocity
+            const vxRel = c1.vx - c2.vx;
+            const vyRel = c1.vy - c2.vy;
+            const dot = vxRel * nx + vyRel * ny;
+
+            // Only bounce if they are moving towards each other
+            if (dot > 0) {
+              c1.vx -= dot * nx;
+              c1.vy -= dot * ny;
+              c2.vx += dot * nx;
+              c2.vy += dot * ny;
+            }
+
+            // Separate overlapping cards
+            const overlap = (minDist - dist) / 2;
+            c1.x -= overlap * nx;
+            c1.y -= overlap * ny;
+            c2.x += overlap * nx;
+            c2.y += overlap * ny;
+          }
+        }
+      }
+
+      // Sync state for rendering
+      setCards([...currentCards]);
+
+      animationFrameId = requestAnimationFrame(updatePhysics);
+    };
+
+    animationFrameId = requestAnimationFrame(updatePhysics);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
+
+  return (
+    <>
+      {cards.map((card) => (
+        <div
+          key={card.id}
+          style={{
+            transform: `translate3d(${card.x}px, ${card.y}px, 0)`,
+            willChange: 'transform',
+          }}
+          className="fixed top-0 left-0 z-10 pointer-events-none select-none flex flex-col items-center"
+        >
+          <motion.div
+            animate={{
+              rotate: [-5, 5, -5],
+            }}
+            transition={{
+              duration: card.rotationDuration,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="relative group"
+          >
+            {/* Heart Glow Background */}
+            <div className="absolute -inset-1.5 sm:-inset-2 bg-gradient-to-r from-red-600 via-rose-500 to-pink-500 rounded-full blur-md opacity-75 animate-pulse" />
+
+            {/* Frame Container */}
+            <div className="relative w-14 h-14 sm:w-28 sm:h-28 rounded-full p-0.5 sm:p-1 bg-gradient-to-tr from-amber-200 via-rose-400 to-red-600 shadow-[0_10px_30px_rgba(225,29,72,0.7)] flex items-center justify-center">
+              <div className="w-full h-full rounded-full overflow-hidden border border-white/80 sm:border-2 relative">
+                <img
+                  src={card.imgUrl || "https://i.im.ge/QMcunqP/241420466_379942656908422_2047509385378677752_n.jpg"}
+                  alt="Vick"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-top filter brightness-105 contrast-105"
+                />
+              </div>
+
+              {/* Floating Heart Badge */}
+              <div className="absolute -bottom-1 -right-1 bg-red-600 text-white p-0.5 sm:p-2 rounded-full border border-white sm:border-2 shadow-lg flex items-center justify-center animate-bounce">
+                <Heart className="w-2.5 h-2.5 sm:w-5 sm:h-5 fill-white text-white" />
+              </div>
+
+              {/* Top Sparkle */}
+              <div className="absolute -top-1 -left-1 text-amber-300">
+                <Sparkles className="w-2.5 h-2.5 sm:w-5 sm:h-5 animate-spin" style={{ animationDuration: '4s' }} />
+              </div>
+            </div>
+
+            {/* Vick Tag */}
+            <div className="mt-1 bg-black/70 backdrop-blur-md border border-rose-500/50 text-rose-200 text-[8px] sm:text-xs font-serif-romantic tracking-widest px-2 sm:px-3 py-0.5 rounded-full shadow-lg text-center font-bold">
+              {card.tag}
+            </div>
+          </motion.div>
+        </div>
+      ))}
+    </>
+  );
+};
+
+
+
